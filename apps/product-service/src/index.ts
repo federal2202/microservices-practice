@@ -1,5 +1,8 @@
 import express, {Request, Response} from "express";
 import cors from "cors";
+import { clerkMiddleware, getAuth } from '@clerk/express'
+import { shouldBeUser } from "./middleware/authMiddleware.js";
+
 
 
 const app = express();
@@ -8,6 +11,8 @@ app.use(cors({
     methods: ["GET", "POST", "PUT", "DELETE"],
     credentials: true
 }))
+
+app.use(clerkMiddleware());
 
 app.listen(8000, () => {
     console.log("Product service is running on port 8000");
@@ -20,4 +25,11 @@ app.get("/health", (req: Request, res: Response) => {
         uptime: process.uptime(),
         time: Date.now()
     })
+})
+
+
+app.get('/test', shouldBeUser, (req: Request, res: Response) => {
+
+    // console.log(auth)
+    res.json({message: 'Product service authenticated!', userId: req.userId})
 })

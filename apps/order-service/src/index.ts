@@ -1,15 +1,23 @@
 import Fastify from 'fastify';
+import { clerkPlugin } from '@clerk/fastify'
+import { shouldBeUser } from './middleware/authMiddleware.js';
 
 
 const fastify = Fastify();
 
+fastify.register(clerkPlugin);
 
-fastify.get("/", async (request, reply)=> {
+fastify.get("/health", async (request, reply)=> {
    return reply.status(200).send({
         status: "ok",
         uptime: process.uptime(),
         time: Date.now()
     })
+})
+
+
+fastify.get("/test", { preHandler: shouldBeUser }, async (request, reply) => {
+    return reply.send({ message: "Order service authenticated!", userId: request.userId })
 })
 
 const start = async () => {
